@@ -200,7 +200,11 @@
       </span>
     {/if}
     {#if !wide}
-      <button class="btn small quiet" type="button" onclick={() => (logOpen = true)}>{t('log')}{game.clues.length ? ` · ${game.clues.length}` : ''}</button>
+      <button class="btn small logbtn" class:spy={isSpy} type="button" onclick={() => (logOpen = true)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" /></svg>
+        <span class="word">{t('log')}</span>
+        {#if game.clues.length}<span class="count">{game.clues.length}</span>{/if}
+      </button>
     {/if}
     {#if isHost}
       <button class="btn small quiet" type="button" aria-label={t('hostMenu')} onclick={() => (hostOpen = true)}>⋯</button>
@@ -353,6 +357,46 @@
     .top {
       gap: 6px;
     }
+  }
+  /* The way to the log and the teams on a phone: outlined like the scores beside it, a list icon,
+     and the number of clues as a badge (plans/text-like-controls.md). */
+  .logbtn {
+    gap: 6px;
+    padding: 0 8px 0 9px;
+    border-width: 1px;
+    border-color: var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+  }
+  .logbtn svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  /* A spymaster's bar also holds the key switch and, with the key hidden, the peek button: on a
+     narrow phone the word goes (still read out), the icon, outline and badge stay. */
+  @media (max-width: 420px) {
+    .logbtn.spy .word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  .logbtn .count {
+    min-width: 18px;
+    padding: 2px 5px 1px;
+    border-radius: 9px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 11px/1.2 var(--ewo-mono);
+    text-align: center;
   }
   .peek {
     display: grid;

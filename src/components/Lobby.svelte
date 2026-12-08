@@ -190,6 +190,7 @@
     {#if p.id === view.host}<small>{t('host')}</small>{/if}
     {#if p.bot}<small>{t('bot')}</small>{:else if !p.online}<small>{t('away')}</small>{/if}
     {#if team !== null && p.role === 'spy'}<span class="clip" aria-hidden="true"></span>{/if}
+    {#if tappable}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>{/if}
   </svelte:element>
 {/snippet}
 
@@ -239,6 +240,7 @@
         <button class="btn quiet small" type="button" onclick={(e) => act('seat', { team: null }, e)}>{t('watch')}</button>
       {/if}
     </div>
+    <p class="hint taphint">{isHost ? t('tapHintHost') : t('tapHint')}</p>
 
     {#if isHost}
       <div class="hostrow">
@@ -557,6 +559,21 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .chev {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* In the watchers' row the players sit side by side: the chevron follows the name there. */
+  .watching .chev {
+    margin-left: 0;
+  }
   .player small {
     flex: none;
     font: 600 10px/1 var(--ewo-sans);
@@ -594,6 +611,10 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
+    padding: 0 4px;
+  }
+  .taphint {
+    margin: -4px 0 0;
     padding: 0 4px;
   }
   .hostrow {

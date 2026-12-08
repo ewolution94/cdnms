@@ -1,6 +1,7 @@
 <!--
   The two teams during a game: agents still to find, the spymaster and the operatives, who's away.
-  The host taps a player to seat them elsewhere (a team that lost its spymaster).
+  The host taps a player to seat them elsewhere (a team that lost its spymaster): those rows carry
+  a chevron, and a line under the teams says so.
 -->
 <script lang="ts">
   import type { Player, View } from '../lib/api';
@@ -12,6 +13,8 @@
   const game = $derived(view.game!);
   const isHost = $derived(view.me === view.host);
   const watching = $derived(view.players.filter((p) => p.team === null));
+  /** The host's tap on someone else opens their seat; a page without a handler (the big screen) taps nothing. */
+  const tappable = (p: Player) => Boolean(onplayer) && isHost && p.id !== view.me;
 </script>
 
 <div class="teams">
@@ -27,18 +30,19 @@
         {#each members as p (p.id)}
           <li>
             <svelte:element
-              this={isHost && p.id !== view.me ? 'button' : 'span'}
+              this={tappable(p) ? 'button' : 'span'}
               class="player"
               class:away={!p.online}
-              type={isHost && p.id !== view.me ? 'button' : undefined}
-              onclick={isHost && p.id !== view.me ? () => onplayer?.(p) : undefined}
-              role={isHost && p.id !== view.me ? undefined : 'presentation'}
+              type={tappable(p) ? 'button' : undefined}
+              onclick={tappable(p) ? () => onplayer?.(p) : undefined}
+              role={tappable(p) ? undefined : 'presentation'}
             >
               <Avatar avatar={p.avatar} size={22} />
               <span class="name">{p.name}</span>
               {#if p.role === 'spy'}<small>{t('spy')}</small>{/if}
               {#if p.id === view.me}<small>{t('you')}</small>{/if}
               {#if p.bot}<small>{t('bot')}</small>{:else if !p.online}<small>{t('away')}</small>{/if}
+              {#if tappable(p)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>{/if}
             </svelte:element>
           </li>
         {/each}
@@ -48,6 +52,7 @@
   {#if watching.length}
     <p class="watching"><span class="label">{t('watching')}</span> {watching.map((p) => p.name).join(', ')}</p>
   {/if}
+  {#if view.players.some(tappable)}<p class="hint">{t('tapHintTeams')}</p>{/if}
 </div>
 
 <style>
@@ -124,6 +129,23 @@
     font: 600 9.5px/1 var(--ewo-sans);
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    color: var(--mute);
+  }
+  .chev {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
     color: var(--mute);
   }
   .watching {
