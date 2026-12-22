@@ -69,7 +69,7 @@ cards, picture cards or both, mostly played on a video call. Live at
 - **Faces:** Folio's emblems in their agent theme (`<ewo-emblem>`, `<ewo-emblem-maker>`: hat, hair,
   face, collar, skin; women and men alike), dressed as mugshots clipped into the file.
 - **Visit counts:** `/_e.js` and `/_e` are forwarded to Census over the shared Docker network
-  (`server/census.mjs`), adding only `X-Site: cdnms`. Without `CDNMS_CENSUS` (local runs) the
+  (`vendor/ewo/server/census.mjs`), adding only `X-Site: cdnms`. Without `CDNMS_CENSUS` (local runs) the
   forwarder answers with an empty beacon and counts nothing.
 
 ## Run it
@@ -113,7 +113,9 @@ This mirrors Schätzle, Vollmond and Kritzle:
 ## Project layout
 
 ```
-server/server.mjs         static files + security headers, wires the rest; no dependencies
+server/server.mjs         the game on Folio's shared server; no dependencies
+vendor/ewo/server/        that server: static files, security headers, health check, the Census and
+                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
 server/game.mjs           rooms, seats, the board and key, turns, clues, guesses, clocks, Einspruch,
                           bots, each player's view (no I/O; tested with a fake clock)
 server/api.mjs            the game over HTTP: JSON moves, the SSE stream
@@ -121,7 +123,6 @@ server/clue.mjs           the clue checks, shared with the spymaster's page
 server/words/             the word lists and a board's draw
 server/pictures/          the motifs, a picture board's deal, the layout of a card's two motifs
 server/avatar.mjs         a face's five numbers
-server/census.mjs         forwards /_e.js and /_e to Census (visit counts)
 src/lib/room.svelte.ts    the live room: the stream, reconnects, moves
 src/lib/cards.ts          drawing a picture card, a card's name
 src/lib/sound.svelte.ts   the sounds, synthesised with Web Audio
