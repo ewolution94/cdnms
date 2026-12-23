@@ -50,7 +50,7 @@ cards, picture cards or both, mostly played on a video call. Live at
 - **The server keeps the game.** Rooms live in memory (`server/game.mjs`): players, seats, the board,
   the key, the turn, the clues and what each was meant for. A deploy ends running games; a game with
   no one online for two minutes ends, and an empty room is forgotten after half an hour.
-- **SSE down, JSON moves up** (`server/api.mjs`). Each page holds one `EventSource` with two named
+- **SSE down, JSON moves up** (`server/api.mjs`, on Folio's `vendor/ewo/server/room-api.mjs`). Each page holds one `EventSource` with two named
   events: `view` (the room as this page may see it, built per player) and `react`. Everything else is
   a small POST with the seat's token in `x-cdnms-token`.
 - **Waiting, at the button you tapped** (`src/lib/waits.ts`, Folio's `track()`; development/plans/
@@ -115,10 +115,11 @@ This mirrors Schätzle, Vollmond and Kritzle:
 ```
 server/server.mjs         the game on Folio's shared server; no dependencies
 vendor/ewo/server/        that server: static files, security headers, health check, the Census and
-                          feedback forwarders, Dashboard's defaults, the shutdown. Change it in Folio
+                          feedback forwarders, Dashboard's defaults, the shutdown, and the rooms over HTTP
+                          (room-api.mjs: JSON moves, the SSE stream). Change it in Folio
 server/game.mjs           rooms, seats, the board and key, turns, clues, guesses, clocks, Einspruch,
                           bots, each player's view (no I/O; tested with a fake clock)
-server/api.mjs            the game over HTTP: JSON moves, the SSE stream
+server/api.mjs            what the shared room API needs to know about CDNMS: the lobby's choices, the token
 server/clue.mjs           the clue checks, shared with the spymaster's page
 server/words/             the word lists and a board's draw
 server/pictures/          the motifs, a picture board's deal, the layout of a card's two motifs
