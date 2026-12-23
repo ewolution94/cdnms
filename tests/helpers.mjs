@@ -41,14 +41,14 @@ export function seededInt(seed = 1) {
 
 export function setup(seed = 7) {
   const clock = fakeClock();
-  const games = createGames({ clock, randomInt: seededInt(seed) });
+  const games = withIds(createGames({ clock, randomInt: seededInt(seed) }));
   return { clock, games };
 }
 
 /** A page on the room's stream, keeping the latest view and the reactions it was sent. */
-export function watch(games, code, playerId = null) {
+export function watch(games, code, key = null) {
   const page = { view: null, reacts: [] };
-  page.close = games.subscribe(code, playerId, (event, data) => {
+  page.close = games.subscribe(code, key, (event, data) => {
     const body = JSON.parse(data);
     if (event === 'view') page.view = body;
     else if (event === 'react') page.reacts.push(body);
@@ -87,3 +87,13 @@ export function hidden(view, key, kind) {
 
 /** A clue word that's surely not on any board. */
 export const CLUE = 'Zyxquorp';
+
+/** The rooms, with every seat's player id beside its keys: `id` is what the views name, `player` opens the stream. */
+export function withIds(rooms) {
+  const known = (seat) => ({ ...seat, id: rooms.view(seat.code, seat.player).me });
+  return Object.defineProperties({}, {
+    ...Object.getOwnPropertyDescriptors(rooms),
+    create: { value: (body) => known(rooms.create(body)), enumerable: true },
+    join: { value: (code, body) => known(rooms.join(code, body)), enumerable: true },
+  });
+}

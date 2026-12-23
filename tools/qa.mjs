@@ -139,6 +139,7 @@ try {
   await host.page.waitForURL(/\/[A-Z]{4}$/);
   code = new URL(host.page.url()).pathname.slice(1);
   host.seat = await seatOf(host);
+  host.seat.id = (await view(host)).me;
   say(`room ${code}`);
 
   // The guest joins through the join page.
@@ -149,10 +150,11 @@ try {
   await guest.page.locator('form button[type=submit]').click();
   await guest.page.waitForFunction((c) => localStorage.getItem(`cdnms:seat:${c}`), code);
   guest.seat = await seatOf(guest);
+  guest.seat.id = (await view(guest)).me;
 
   // Teams: Eva spymaster and Ben operative for team 0; bots for team 1, and one more operative for 0.
   await act(host, 'seat', { team: 0, role: 'spy' });
-  await act(host, 'move', { player: guest.seat.player, team: 0, role: 'op' });
+  await act(host, 'move', { player: guest.seat.id, team: 0, role: 'op' });
   await act(host, 'bot', { add: true, team: 1, role: 'spy' });
   await act(host, 'bot', { add: true, team: 1, role: 'op' });
   await act(host, 'bot', { add: true, team: 0, role: 'op' });

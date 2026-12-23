@@ -25,9 +25,9 @@ test('a new room: the host gives team 0 the clues, newcomers even out the teams'
   const lea = games.join(host.code, { name: 'Lea' });
   const v = games.view(host.code, host.player);
   const by = (id) => v.players.find((p) => p.id === id);
-  assert.deepEqual([by(host.player).team, by(host.player).role], [0, 'spy']);
-  assert.deepEqual([by(ben.player).team, by(ben.player).role], [1, 'op']);
-  assert.deepEqual([by(lea.player).team, by(lea.player).role], [0, 'op']);
+  assert.deepEqual([by(host.id).team, by(host.id).role], [0, 'spy']);
+  assert.deepEqual([by(ben.id).team, by(ben.id).role], [1, 'op']);
+  assert.deepEqual([by(lea.id).team, by(lea.id).role], [0, 'op']);
 });
 
 test('a spymaster seat is taken until its holder leaves it; the host can move anyone', () => {
@@ -37,12 +37,12 @@ test('a spymaster seat is taken until its holder leaves it; the host can move an
   throws(() => r.act(ben, 'seat', { team: 0, role: 'spy' }), 'spy-taken');
   r.act(anna, 'seat', { team: 0, role: 'op' });
   r.act(ben, 'seat', { team: 0, role: 'spy' });
-  r.act(anna, 'move', { player: anna.player, team: 0, role: 'spy' });
+  r.act(anna, 'move', { player: anna.id, team: 0, role: 'spy' });
   const v = r.pages[0].view;
-  assert.equal(v.players.find((p) => p.id === anna.player).role, 'spy');
+  assert.equal(v.players.find((p) => p.id === anna.id).role, 'spy');
   // Moving into a taken spymaster seat puts its holder among the operatives.
-  assert.equal(v.players.find((p) => p.id === ben.player).role, 'op');
-  throws(() => r.act(ben, 'move', { player: anna.player, team: 1, role: 'op' }), 'not-host');
+  assert.equal(v.players.find((p) => p.id === ben.id).role, 'op');
+  throws(() => r.act(ben, 'move', { player: anna.id, team: 1, role: 'op' }), 'not-host');
 });
 
 test('the start needs a spymaster and an operative in each team', () => {
@@ -79,7 +79,7 @@ test('the key reaches the spymasters only: not the operatives, the spectators or
   const screen = watch(games, code, null);
   const extra = games.join(code, { name: 'Zoe' });
   // Seats can't change mid-game by oneself; Zoe joined into a team, the host moves her to watch.
-  act(anna, 'move', { player: extra.player, team: null });
+  act(anna, 'move', { player: extra.id, team: null });
   const zoe = watch(games, code, extra.player);
   assert.ok(pa.view.game.key && pl.view.game.key);
   for (const page of [pb, pm, screen, zoe]) {
@@ -285,7 +285,7 @@ test('a spymaster who leaves mid-game: the host is told, and seats someone else'
   const { games, code, act, pa, anna, lea, mia } = started({ others: 5 });
   games.act(code, lea.token, 'leave');
   assert.equal(pa.view.notice, 'spy-gone');
-  act(anna, 'move', { player: mia.player, team: 1, role: 'spy' });
+  act(anna, 'move', { player: mia.id, team: 1, role: 'spy' });
   assert.equal(pa.view.notice, null);
 });
 
@@ -295,11 +295,11 @@ test('play again: spymasters move on in each team, the tally stays', () => {
   const team = pa.view.game.turn.team;
   act(spyOf(team), 'clue', { word: CLUE, number: 1 });
   act(opOf(team), 'reveal', { card: key.indexOf('a') });
-  assert.deepEqual(pa.view.game.nextSpies, [ben.player, mia.player]);
+  assert.deepEqual(pa.view.game.nextSpies, [ben.id, mia.id]);
   act(anna, 'rematch');
   assert.equal(pa.view.phase, 'play');
   const role = (id) => pa.view.players.find((p) => p.id === id).role;
-  assert.deepEqual([role(anna.player), role(ben.player), role(lea.player), role(mia.player)], ['op', 'spy', 'op', 'spy']);
+  assert.deepEqual([role(anna.id), role(ben.id), role(lea.id), role(mia.id)], ['op', 'spy', 'op', 'spy']);
   assert.equal(pa.view.tally[1 - team], 1);
   assert.equal(pa.view.game.n, 2);
 });
@@ -365,7 +365,7 @@ test('the host ends a running game for everyone: the end, marked as ended early 
   for (const page of [pa, pb]) {
     assert.equal(page.view.phase, 'final');
     assert.equal(page.view.game.ended, 'stopped');
-    assert.equal(page.view.game.stoppedBy, anna.player);
+    assert.equal(page.view.game.stoppedBy, anna.id);
     assert.equal(page.view.game.winner, null);
   }
   // Nothing to end at the end; Play again starts clean.
@@ -386,8 +386,8 @@ test('anyone can leave a running game: the others play on, and the host hands ov
   const { games, code, pa, pl, anna, ben } = started({ others: 5 });
   games.act(code, ben.token, 'leave');
   assert.equal(pa.view.phase, 'play');
-  assert.equal(pa.view.players.find((p) => p.id === ben.player), undefined);
+  assert.equal(pa.view.players.find((p) => p.id === ben.id), undefined);
   games.act(code, anna.token, 'leave');
   assert.equal(pl.view.phase, 'play');
-  assert.ok(pl.view.host && pl.view.host !== anna.player);
+  assert.ok(pl.view.host && pl.view.host !== anna.id);
 });
