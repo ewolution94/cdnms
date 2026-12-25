@@ -30,7 +30,7 @@
   <div class="clue" aria-live="polite">
     {#if clue}
       {#key clue.turn}
-        <span class="word typed">{clue.word}</span>
+        <span class="word typed" style="--n:{[...clue.word].length}">{clue.word}</span>
       {/key}
       <span class="num stencil">{number}</span>
     {:else}
@@ -90,13 +90,16 @@
     justify-content: center;
     gap: 12px;
     min-width: 0;
+    container-type: inline-size;
   }
+  /* The clue is never cut: a long one gets smaller (the typewriter's letters are 0.67em wide, 38px go
+     to the number beside it), and below 13px it breaks into lines instead. */
   .word {
+    --most: clamp(20px, 6vw, 30px);
+    --beside: 38px;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: clamp(20px, 6vw, 30px);
+    overflow-wrap: anywhere;
+    font-size: clamp(13px, (100cqw - var(--beside)) / (var(--n) * 0.67), var(--most));
     line-height: 1.1;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -175,7 +178,8 @@
     display: inline;
   }
   .big .word {
-    font-size: clamp(30px, 3.4vw, 54px);
+    --most: clamp(30px, 3.4vw, 54px);
+    --beside: 60px;
   }
   .big .num {
     font-size: clamp(34px, 3.8vw, 58px);

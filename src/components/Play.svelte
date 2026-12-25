@@ -62,9 +62,9 @@
   const hostName = $derived(view.players.find((p) => p.id === view.host)?.name ?? '');
   const menuPlayer = $derived(view.players.find((p) => p.id === menuFor) ?? null);
 
-  // The server's pointer took over.
+  // The server's pointer took over, or someone else turned the card over meanwhile.
   $effect(() => {
-    if (pendingMark !== undefined && pendingMark === serverMark) pendingMark = undefined;
+    if (pendingMark !== undefined && (pendingMark === serverMark || (pendingMark !== null && game.revealed[pendingMark]))) pendingMark = undefined;
   });
 
   // A new turn: the spymaster's choice starts empty, the pointer too; say how the last one ended.
@@ -192,6 +192,13 @@
             onpointerup={() => (peek = false)}
             onpointerleave={() => (peek = false)}
             onpointercancel={() => (peek = false)}
+            onblur={() => (peek = false)}
+            onkeydown={(e) => {
+              if (e.key !== ' ' && e.key !== 'Enter') return;
+              e.preventDefault();
+              peek = true;
+            }}
+            onkeyup={() => (peek = false)}
             oncontextmenu={(e) => e.preventDefault()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="2.8" /></svg>
@@ -422,6 +429,7 @@
     flex: 1;
     min-height: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 8px;
     width: 100%;

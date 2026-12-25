@@ -5,5 +5,9 @@
     "lang": { "family": true, "default": "de" },
     "sounds": { "family": true, "default": true }
   },
-  "notices": []
+  "notices": [
+    {"note": "A long clue is readable in full on a phone.", "title": {"en": "Long clues, whole", "de": "Lange Hinweise, ganz zu lesen"}, "body": {"de": "Auch „Weltmeisterschaft“ passt jetzt aufs Handy: Lange Hinweise werden kleiner, statt abgeschnitten zu werden."}, "href": "/"},
+    {"note": "Your own words count from the first game, even when you start right after typing them.", "title": {"en": "Your own words, right away", "de": "Eigene Wörter, sofort dabei"}, "body": {"de": "Eigene Wörter eingetippt und gleich auf Start? Sie sind jetzt sicher im Spiel, und das Feld bleibt beim Einstellen offen."}, "href": "/"},
+    {"note": "Come back to a room on a slow connection and your seat is still yours.", "title": {"en": "Your seat waits for you", "de": "Dein Platz wartet auf dich"}, "body": {"de": "Kommst du mit langsamer Verbindung in einen Raum zurück, behältst du deinen Platz im Team."}, "href": "/"}
+  ]
 }

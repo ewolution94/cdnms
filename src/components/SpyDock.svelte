@@ -237,6 +237,18 @@
     flex: 1;
     min-height: 42px;
   }
+  /* The narrowest phones: the row fits with a smaller gap and less air in the button. */
+  @media (max-width: 350px) {
+    .numrow {
+      gap: 4px;
+    }
+    .num {
+      min-width: 28px;
+    }
+    .send {
+      padding-inline: 8px;
+    }
+  }
   .hint {
     margin: 0;
     font-size: 12.5px;

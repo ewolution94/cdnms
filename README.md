@@ -78,6 +78,7 @@ cards, picture cards or both, mostly played on a video call. Live at
 npm install
 npm run dev          # http://localhost:6250, the game server included
 npm run check        # svelte-check / TypeScript
+node ../folio/e2e/run.mjs cdnms               # the browser tests (tests/e2e/app.mjs), local only, with Folio's checkout next door
 npm test             # unit tests: the game, clue checks, words, pictures, Census (Node 24+)
 npm run test:sim     # simulated games: bots play a whole game through the rooms (local only, not in CI)
 npm run build && npm start   # production server on :8080 (or --port 6251)

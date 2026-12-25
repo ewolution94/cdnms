@@ -1,7 +1,8 @@
 <!--
   A button you hold, not tap: a ring fills while you hold it, and only a full ring acts. For
   turning a card over, where a slip of the thumb would cost the game. Works with a mouse, a finger
-  and the keyboard (hold Space or Enter).
+  and the keyboard (hold Space or Enter). Losing the focus lets go too: with another window in front the
+  key's release never arrives here.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -41,6 +42,7 @@
   onpointerup={stop}
   onpointerleave={stop}
   onpointercancel={stop}
+  onblur={stop}
   oncontextmenu={(e) => e.preventDefault()}
   onkeydown={(e) => {
     if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {

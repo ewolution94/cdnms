@@ -10,7 +10,7 @@
   import { errorText, t, teamName, type Key } from '../lib/i18n.svelte';
   import type { Room } from '../lib/room.svelte';
   import { saveAvatar, saveCustom, savedCustom } from '../lib/session';
-  import { actAt } from '../lib/waits';
+  import { actAt, waitAt } from '../lib/waits';
   import Avatar from './Avatar.svelte';
   import AvatarMaker from './AvatarMaker.svelte';
   import PlayerMenu from './PlayerMenu.svelte';
@@ -24,12 +24,14 @@
   const BONUS = $derived(config?.bonusSeconds ?? [0, 30, 60]);
 
   let pending: Partial<Settings> = $state({});
-  let sending = false;
+  let sending: Promise<void> | null = null;
   let error = $state('');
   let copied = $state(false);
   let qrOpen = $state(false);
   let customText = $state('');
   let customTimer = 0;
+  /** Open from the start with own words in it; from then on the host's (a setting changed inside never shuts it). */
+  let customOpen = $state(false);
   /** The player whose seat the host is changing (a sheet), or null. */
   let menuFor: string | null = $state(null);
   let avatarOpen = $state(false);
@@ -80,16 +82,16 @@
     if (sending) return;
     const body = { ...pending };
     if (!Object.keys(body).length) return;
-    sending = true;
     error = '';
-    try {
-      await room.act('settings', body);
-    } catch (e) {
-      pending = {};
-      error = errorText(e instanceof ApiError ? e.code : 'other');
-    } finally {
-      sending = false;
-    }
+    sending = room.act('settings', body).then(
+      () => {},
+      (e) => {
+        pending = {};
+        error = errorText(e instanceof ApiError ? e.code : 'other');
+      },
+    );
+    await sending;
+    sending = null;
     if (Object.keys(pending).length && !same(pending, body)) void flush();
   }
 
@@ -102,7 +104,32 @@
     customText = text;
     saveCustom(text);
     clearTimeout(customTimer);
-    customTimer = window.setTimeout(() => change({ custom: text }), 700);
+    customTimer = window.setTimeout(() => {
+      customTimer = 0;
+      change({ custom: text });
+    }, 700);
+  }
+
+  /** The start waits for the settings on their way, and for own words typed a moment ago. */
+  async function start(from: Event) {
+    error = '';
+    try {
+      await waitAt(
+        from,
+        async (signal) => {
+          if (customTimer) {
+            clearTimeout(customTimer);
+            customTimer = 0;
+            change({ custom: customText });
+          }
+          while (sending) await sending;
+          await room.act('start', undefined, signal);
+        },
+        t('wait_start'),
+      );
+    } catch (e) {
+      error = errorText(e instanceof ApiError ? e.code : 'other');
+    }
   }
 
   onMount(() => {
@@ -113,6 +140,7 @@
       customText = saved;
       change({ custom: saved });
     }
+    customOpen = Boolean(customText);
   });
 
   /** A move; with the tapped control, the wait shows there (src/lib/waits.ts). */
@@ -182,7 +210,6 @@
     class:away={!p.online}
     type={tappable ? 'button' : undefined}
     onclick={tappable ? () => tapPlayer(p) : undefined}
-    role={tappable ? undefined : 'listitem'}
   >
     <Avatar avatar={p.avatar} size={26} />
     <span class="name">{p.name}</span>
@@ -224,7 +251,7 @@
           {/if}
           <span class="label">{t('ops')}</span>
           <div class="ops" role="list">
-            {#each ops as p (p.id)}{@render playerRow(p, team)}{/each}
+            {#each ops as p (p.id)}<div class="li" role="listitem">{@render playerRow(p, team)}</div>{/each}
           </div>
           {#if !(me?.team === team && me?.role === 'op')}
             <button class="seat" type="button" onclick={(e) => act('seat', { team, role: 'op' }, e)}>{t('joinTeam')}</button>
@@ -235,7 +262,11 @@
 
     <div class="watching">
       <span class="label">{t('watching')}</span>
-      {#each watching as p (p.id)}{@render playerRow(p, null)}{/each}
+      {#if watching.length}
+        <div class="watchers" role="list">
+          {#each watching as p (p.id)}<div class="li" role="listitem">{@render playerRow(p, null)}</div>{/each}
+        </div>
+      {/if}
       {#if me?.team !== null}
         <button class="btn quiet small" type="button" onclick={(e) => act('seat', { team: null }, e)}>{t('watch')}</button>
       {/if}
@@ -294,7 +325,7 @@
       </div>
 
       {#if isHost}
-        <details class="custom" open={Boolean(settings.custom)}>
+        <details class="custom" bind:open={customOpen}>
           <summary class="label">{t('customWords')}{settings.customCount ? ` (${settings.customCount})` : ''}</summary>
           <textarea class="input" value={customText} placeholder={t('customHint')} oninput={(e) => typeCustom(e.currentTarget.value)} aria-label={t('customWords')}></textarea>
           <ewo-segmented stretch value={settings.mix} label={t('mix')} onchange={(e) => change({ mix: e.detail.value as Settings['mix'] })}>
@@ -372,7 +403,7 @@
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if isHost}
       {#if blocker}<p class="hint center">{blocker}</p>{/if}
-      <button class="btn primary block" type="button" disabled={Boolean(blocker)} onclick={(e) => act('start', undefined, e)}>{t('start')}</button>
+      <button class="btn primary block" type="button" disabled={Boolean(blocker)} onclick={start}>{t('start')}</button>
     {:else}
       <p class="hint center">{t('waitHost', { name: hostName })}</p>
     {/if}
@@ -394,6 +425,7 @@
 <style>
   .lobby {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     max-width: 980px;
     margin: 8px auto 0;
@@ -522,7 +554,12 @@
     gap: 4px;
   }
 
+  .li {
+    display: flex;
+  }
   .player {
+    flex: 1 1 auto;
+    min-width: 0;
     position: relative;
     display: flex;
     align-items: center;
@@ -612,6 +649,9 @@
     align-items: center;
     gap: 6px 10px;
     padding: 0 4px;
+  }
+  .watchers {
+    display: contents;
   }
   .taphint {
     margin: -4px 0 0;
