@@ -6,6 +6,7 @@
     "sounds": { "family": true, "default": true }
   },
   "notices": [
+    {"note": "On a wide screen, the header lines up with the page below it.", "title": {"en": "The header lines up", "de": "Die Kopfzeile sitzt richtig"}, "body": {"de": "Auf einem breiten Bildschirm steht die Kopfzeile jetzt genau über der Seite statt außen am Rand."}, "href": "/"},
     {"note": "A double tap on “End game” only asks: the game goes on until you say yes.", "title": {"en": "A double tap doesn't end the game", "de": "Doppeltipp beendet kein Spiel"}, "body": {"de": "Ein Doppeltipp auf „Spiel beenden“ fragt nur noch nach: Das Spiel läuft weiter, bis du Ja sagst."}, "href": "/"},
     {"note": "A long clue is readable in full on a phone.", "title": {"en": "Long clues, whole", "de": "Lange Hinweise, ganz zu lesen"}, "body": {"de": "Auch „Weltmeisterschaft“ passt jetzt aufs Handy: Lange Hinweise werden kleiner, statt abgeschnitten zu werden."}, "href": "/"},
     {"note": "Your own words count from the first game, even when you start right after typing them.", "title": {"en": "Your own words, right away", "de": "Eigene Wörter, sofort dabei"}, "body": {"de": "Eigene Wörter eingetippt und gleich auf Start? Sie sind jetzt sicher im Spiel, und das Feld bleibt beim Einstellen offen."}, "href": "/"},

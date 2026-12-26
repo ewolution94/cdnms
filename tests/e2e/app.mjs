@@ -119,14 +119,15 @@ export default {
     await end.act('stop');
     return all;
   },
+  align: ['.bar', 'main'],
   pages: [
     { name: 'home', path: '/', ready: '.home h1' },
     { name: 'join', path: (d) => `/${d.empty.code}`, ready: '.join h1', offline: false },
     { name: 'lobby', path: (d) => `/${d.lobby.code}`, ready: '.lobby .player', offline: false },
-    { name: 'the spymaster', path: (d) => `/${d.spy.code}`, ready: '.board .k0', offline: false },
-    { name: 'the operative', path: (d) => `/${d.guess.code}`, ready: '.board .card.mine', offline: false },
+    { name: 'the spymaster', align: 'the table fills the screen', path: (d) => `/${d.spy.code}`, ready: '.board .k0', offline: false },
+    { name: 'the operative', align: 'the table fills the screen', path: (d) => `/${d.guess.code}`, ready: '.board .card.mine', offline: false },
     { name: 'the end', path: (d) => `/${d.end.code}`, ready: '.final .verdict h1', offline: false },
-    { name: 'the big screen', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .board .card', offline: false },
+    { name: 'the big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .board .card', offline: false },
   ],
   storage: [
     { key: 'cdnms:agent', value: [3, 4, 5, 1, 2], id: () => 'an agent' },
