@@ -81,6 +81,9 @@ const STRINGS = {
     qrLabel: 'QR-Code für {url}',
     bigScreen: 'Großer Bildschirm',
     bigScreenHint: 'Für den Beamer oder den geteilten Bildschirm im Call: zeigt das Brett, nie den Schlüssel.',
+    screenSmall: 'Öffne das auf einem größeren Bildschirm',
+    screenSmallHint: 'Für den Beamer oder das Fenster, das du im Call teilst. Die Adresse:',
+    screenSmallBack: 'Zum Spiel',
 
     team0: 'Grün',
     team1: 'Violett',
@@ -334,6 +337,9 @@ const STRINGS = {
     qrLabel: 'QR code for {url}',
     bigScreen: 'Big screen',
     bigScreenHint: 'For a projector or the screen you share on a call: shows the board, never the key.',
+    screenSmall: 'Open this on a bigger screen',
+    screenSmallHint: 'For a projector or the window you share on a call. The address:',
+    screenSmallBack: 'To the game',
 
     team0: 'Green',
     team1: 'Violet',

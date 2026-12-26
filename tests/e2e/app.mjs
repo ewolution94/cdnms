@@ -127,7 +127,7 @@ export default {
     { name: 'the spymaster', align: 'the table fills the screen', path: (d) => `/${d.spy.code}`, ready: '.board .k0', offline: false },
     { name: 'the operative', align: 'the table fills the screen', path: (d) => `/${d.guess.code}`, ready: '.board .card.mine', offline: false },
     { name: 'the end', path: (d) => `/${d.end.code}`, ready: '.final .verdict h1', offline: false },
-    { name: 'the big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .board .card', offline: false },
+    { name: 'the big screen', align: 'a big screen, read from across the room', path: (d) => `/${d.screen.code}/screen`, ready: '.screen .board .card, .small .code', offline: false },
   ],
   storage: [
     { key: 'cdnms:agent', value: [3, 4, 5, 1, 2], id: () => 'an agent' },
@@ -144,6 +144,23 @@ export default {
   layoutSkip: ['.screen *'],
   skip: { 'blocked storage': 'a seat lives in the storage, so rooms ask for a name again; own test below' },
   tests: {
+    'the big screen on a phone says where it belongs, and leads back': async (t) => {
+      const page = await t.page({ viewport: { width: 390, height: 844 } });
+      const asked = [];
+      page.on('request', (r) => r.url().includes('/events') && asked.push(r.url()));
+      await page.goto(`${t.base}/${t.data.screen.code}/screen`);
+      await page.locator('.small .code').waitFor();
+      assert.equal(await page.locator('.small .code').innerText(), t.data.screen.code);
+      assert.equal(await page.locator('.screen').count(), 0);
+      assert.deepEqual(asked, [], 'no live connection for a page that only points elsewhere');
+      // On a bigger window it's the big screen again, and the other way round.
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.locator('.screen .board .card').first().waitFor();
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.locator('.small .btn').click();
+      await page.locator('.join h1, .lobby, .board').first().waitFor();
+      assert.equal(new URL(page.url()).pathname, `/${t.data.screen.code}`);
+    },
     'the key is only in the spymasters’ views': async (t) => {
       const { tb, views, clue } = await game(t);
       await clue();

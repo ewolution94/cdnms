@@ -85,6 +85,8 @@
 }
 
 html {
+  /* What takes the focus scrolls clear of the sticky bar (tabbing backwards put it underneath). */
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h) + 12px);
   background-color: var(--manila);
   /* The folder's fibre: a fine grain of darker dots. */
   background-image: radial-gradient(rgb(120 90 30 / 0.13) 0.6px, transparent 0.9px);
